@@ -12,7 +12,11 @@ from aiogram.fsm.state import State, StatesGroup
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, KeyboardButton, ReplyKeyboardMarkup
 from bs4 import BeautifulSoup
 
-BOT_TOKEN = "BOT_TOKENINGIZ"
+import os
+
+BOT_TOKEN = (os.getenv("BOT_TOKEN") or "").strip()
+if not BOT_TOKEN:
+    raise RuntimeError("BOT_TOKEN environment variable o'rnatilmagan!")
 
 # Bloklanish va rate-limit oldini olish uchun ehtiyotkor limitlar
 MAX_CONCURRENT_REQUESTS = 6
