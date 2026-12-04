@@ -486,11 +486,39 @@ async def got_num_base(message: types.Message, state: FSMContext):
     await start_new_job(message.bot, message.chat.id, "numeric", candidates)
 
 
+import os
+from aiohttp import web
+
+
+async def health_handler(request: web.Request) -> web.Response:
+    return web.Response(text="OK")
+
+
+async def start_web_server() -> web.AppRunner:
+    app = web.Application()
+    app.router.add_get("/", health_handler)
+    app.router.add_get("/health", health_handler)
+
+    runner = web.AppRunner(app)
+    await runner.setup()
+
+    port = int(os.getenv("PORT", "10000"))
+    site = web.TCPSite(runner, "0.0.0.0", port)
+    await site.start()
+    return runner
+
+
 async def main():
-    bot = Bot(token=BOT_TOKEN)
+    token = (os.getenv("BOT_TOKEN") or BOT_TOKEN).strip()
+    bot = Bot(token=token)
     dp = Dispatcher()
     dp.include_router(router)
-    await dp.start_polling(bot)
+
+    runner = await start_web_server()
+    try:
+        await dp.start_polling(bot)
+    finally:
+        await runner.cleanup()
 
 
 if __name__ == "__main__":
