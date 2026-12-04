@@ -2,10 +2,9 @@ import asyncio
 import os
 import re
 from dataclasses import dataclass, field
-from typing import Iterable
 
 import aiohttp
-from aiogram import Bot, Dispatcher, F
+from aiogram import Bot, Dispatcher, F, Router
 from aiogram.filters import Command, CommandStart
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
@@ -228,7 +227,7 @@ async def run_scan_worker(bot: Bot, job: ScanJob) -> None:
                 if job.paused:
                     pause_wait = asyncio.create_task(job.resume_event.wait())
                     stop_wait = asyncio.create_task(job.stop_event.wait())
-                    done, pending = await asyncio.wait(
+                    _, pending = await asyncio.wait(
                         {pause_wait, stop_wait},
                         return_when=asyncio.FIRST_COMPLETED,
                     )
@@ -284,7 +283,13 @@ async def run_scan_worker(bot: Bot, job: ScanJob) -> None:
         TASKS.pop(job.user_id, None)
 
 
-async def start_job(message: Message, state: FSMContext, mode: str, candidates: list[str], rare_only: bool = False) -> None:
+async def start_job(
+    message: Message,
+    state: FSMContext,
+    mode: str,
+    candidates: list[str],
+    rare_only: bool = False,
+) -> None:
     await state.clear()
     user_id = message.from_user.id
 
@@ -337,7 +342,7 @@ async def stop_user_job(message: Message, state: FSMContext) -> None:
         task.cancel()
 
 
-router = Dispatcher()
+router = Router()
 
 
 @router.message(CommandStart())
